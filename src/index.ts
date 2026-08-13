@@ -1,4 +1,4 @@
-import { getInput, info, debug, setFailed, setOutput } from "@actions/core";
+import { getInput, getBooleanInput, info, debug, setFailed, setOutput } from "@actions/core";
 import { existsSync, statSync } from "fs";
 import { open } from "fs/promises";
 import process from "process";
@@ -191,11 +191,11 @@ async function pollUploadState(
       throw new Error(`Failed to get upload state: ${response.status} - ${await response.text()}`);
     }
 
-    const data = (await response.json()) as GetUploadEndpoint["response"];
+    const { data } = (await response.json()) as GetUploadEndpoint["response"];
     info(`Polling upload ${id}: state = ${data.state}`);
 
     if (data.state === "available") {
-      return data;
+      return { data };
     }
 
     const delay = Math.min(pollIntervalMs * Math.pow(1.5, attempt), 30000);
@@ -205,26 +205,54 @@ async function pollUploadState(
   throw new Error(`Upload processing timed out after ${maxAttempts} attempts for ${id}`);
 }
 
-type UpdateModFileEndpoint = Endpoint<"/mod-file-update-groups/{group_id}/versions", "post", 201>;
+type CreateModFileVersionEndpoint = Endpoint<"/mod-files/{id}/versions", "post", 201>;
 
-async function updateModFile(
-  params: UpdateModFileEndpoint["params"] & UpdateModFileEndpoint["body"],
+async function createModFileVersion(
+  params: CreateModFileVersionEndpoint["params"] & CreateModFileVersionEndpoint["body"],
   api: ApiClient,
-): Promise<UpdateModFileEndpoint["response"]> {
-  const { group_id, ...body } = params;
-  const url = `/mod-file-update-groups/${group_id}/versions`;
-  info(`Updating mod file at: ${url}`);
+): Promise<CreateModFileVersionEndpoint["response"]> {
+  const { id, ...body } = params;
+  const url = `/mod-files/${id}/versions`;
+  info(`Creating mod file version at: ${url}`);
 
   const response = await api(url, {
     method: "POST",
-    body: JSON.stringify(body satisfies UpdateModFileEndpoint["body"]),
+    body: JSON.stringify(body satisfies CreateModFileVersionEndpoint["body"]),
   });
 
   if (!response.ok) {
-    throw new Error(`Failed to update Mod file: ${response.status} - ${await response.text()}`);
+    throw new Error(`Failed to create mod file version: ${response.status} - ${await response.text()}`);
   }
 
-  return (await response.json()) as UpdateModFileEndpoint["response"];
+  return (await response.json()) as CreateModFileVersionEndpoint["response"];
+}
+
+type AddModChangelogEntriesEndpoint = Endpoint<"/mods/{id}/changelogs", "post", 201>;
+
+async function addModChangelogEntries(
+  params: AddModChangelogEntriesEndpoint["params"] & AddModChangelogEntriesEndpoint["body"],
+  api: ApiClient,
+): Promise<AddModChangelogEntriesEndpoint["response"]> {
+  const { id, ...body } = params;
+  const url = `/mods/${id}/changelogs`;
+  info(`Adding a changelog entry at: ${url}`);
+
+  const response = await api(url, {
+    method: "POST",
+    body: JSON.stringify(body satisfies AddModChangelogEntriesEndpoint["body"]),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to add changelog entries: ${response.status} - ${await response.text()}`);
+  }
+
+  return (await response.json()) as AddModChangelogEntriesEndpoint["response"];
+}
+
+function getOptionalBooleanInput(name: string): boolean | undefined {
+  const value = getInput(name);
+  if (value === "") return undefined;
+  return getBooleanInput(name);
 }
 
 export async function run(): Promise<void> {
@@ -234,12 +262,23 @@ export async function run(): Promise<void> {
     const apiKey = getInput("api_key", { required: true });
     const api = createApiClient(apiKey);
 
-    const groupId = getInput("file_group_id", { required: true });
+    const fileId = getInput("file_id", { required: true });
     const filename = getInput("filename", { required: true });
     const version = getInput("version", { required: true });
     const name = getInput("display_name") || path.basename(filename);
     const description = getInput("description") || undefined;
-    const fileCategory = (getInput("file_category") || "main") as UpdateModFileEndpoint["body"]["file_category"];
+    const category = (getInput("category") || "main") as CreateModFileVersionEndpoint["body"]["file_category"];
+    const archiveExistingVersion = getBooleanInput("archive_existing_version");
+    const primaryModManagerDownload = getOptionalBooleanInput("primary_mod_manager_download");
+    const allowModManagerDownload = getOptionalBooleanInput("allow_mod_manager_download");
+    const showRequirementsPopup = getOptionalBooleanInput("show_requirements_pop_up");
+    const updateModVersion = getOptionalBooleanInput("update_mod_version") || false;
+    const modId = getInput("mod_id") || undefined;
+    const changelog = getInput("changelog") || undefined;
+
+    if (changelog && !modId) {
+      throw new Error("`mod_id` is required when `changelog` is set");
+    }
 
     if (!existsSync(filename)) {
       throw new Error(`File not found: ${filename}`);
@@ -248,15 +287,12 @@ export async function run(): Promise<void> {
 
     // Step 1: Create multipart upload
     const {
-      id: uploadId,
-      parts_presigned_url,
-      parts_size,
-      complete_presigned_url,
+      data: { id: uploadId, part_presigned_urls, part_size_bytes, complete_presigned_url },
     } = await createMultipartUpload({ size_bytes: fileSize, filename }, api);
-    info(`Created multipart upload: ${uploadId} (${parts_presigned_url.length} parts, ${parts_size} bytes each)`);
+    info(`Created multipart upload: ${uploadId} (${part_presigned_urls.length} parts, ${part_size_bytes} bytes each)`);
 
     // Step 2: Upload all parts
-    const parts = await uploadParts(filename, parts_presigned_url, parts_size);
+    const parts = await uploadParts(filename, part_presigned_urls, part_size_bytes);
     info(`Uploaded ${parts.length} parts successfully`);
 
     // Step 3: Complete multipart upload
@@ -264,27 +300,42 @@ export async function run(): Promise<void> {
     info("Multipart upload completed");
 
     // Step 4: Finalise upload
-    const finaliseResult = await finaliseUpload({ id: uploadId }, api);
+    const { data: finaliseResult } = await finaliseUpload({ id: uploadId }, api);
     info(`Finalised upload: ${finaliseResult.id} (state: ${finaliseResult.state})`);
 
     // Step 5: Poll until upload is available
     await pollUploadState({ id: uploadId }, api);
     info("Upload is now available");
 
-    // Step 6: Update file (associate with mod)
-    const { id: newFileId } = await updateModFile(
+    // Step 6: Create a new version of the file
+    const {
+      data: {
+        version: { id: versionId },
+      },
+    } = await createModFileVersion(
       {
-        group_id: groupId,
+        id: fileId,
         upload_id: uploadId,
         name,
         description,
         version,
-        file_category: fileCategory,
+        file_category: category,
+        archive_existing_file: archiveExistingVersion,
+        primary_mod_manager_download: primaryModManagerDownload,
+        allow_mod_manager_download: allowModManagerDownload,
+        show_requirements_pop_up: showRequirementsPopup,
+        update_mod_version: updateModVersion,
       },
       api,
     );
-    setOutput("file_uid", newFileId);
-    info("File updated successfully");
+    setOutput("version_id", versionId);
+    info("Mod file version created successfully");
+
+    // Step 7: Add changelog, if provided
+    if (changelog && modId) {
+      await addModChangelogEntries({ id: modId, version, changelog }, api);
+      info("Changelog added successfully");
+    }
 
     info("File uploaded successfully to NexusMods.");
   } catch (error) {

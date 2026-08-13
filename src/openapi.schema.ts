@@ -4,6 +4,68 @@
  */
 
 export interface paths {
+    "/collections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit collection
+         * @description Update the core details of a collection such as the name, summary, description, and category.
+         */
+        patch: operations["editCollection"];
+        trace?: never;
+    };
+    "/games/{game_domain}/trending-mods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get trending mods for a game
+         * @description Public feed of the top 5 trending mods for a game over the past
+         *     `game.hot_mods_days` days, ranked by total endorsements.
+         *     Excludes adult and unpublished mods.
+         */
+        get: operations["getTrendingMods"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/games/{game_domain}/dlcs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get available DLCs for a game
+         * @description List of DLCs available for a game.
+         */
+        get: operations["getGameDlcs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/games/{game_domain}/mods/{game_scoped_id}": {
         parameters: {
             query?: never;
@@ -24,7 +86,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/games/{game_domain}/mod-files/{game_scoped_id}": {
+    "/games/{game_domain}/mod-file-versions/{game_scoped_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -32,10 +94,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get mod file
-         * @description Retrieve a specific file for a game.
+         * Get mod file version by game-scoped ID
+         * @description Retrieve a specific mod file version for a game by its game-scoped identifier.
          */
-        get: operations["getModFile"];
+        get: operations["getModFileVersionByGameScopedId"];
         put?: never;
         post?: never;
         delete?: never;
@@ -44,7 +106,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/mods/{id}/file-update-groups": {
+    "/mods/{id}/files": {
         parameters: {
             query?: never;
             header?: never;
@@ -52,12 +114,405 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get mod file update groups
-         * @description Retrieve all file update groups for a given mod.
+         * Get mod files
+         * @description Retrieve all mod files for a given mod.
          */
-        get: operations["getModFileUpdateGroups"];
+        get: operations["getModFiles"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mods/{id}/changelogs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add changelog entries for a mod version
+         * @description Appends changelog text for a version of a mod.
+         *
+         *     This is additive only: repeated calls for the same version append further text rather
+         *     than replacing what's already there.
+         */
+        post: operations["addModChangelogEntries"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mods/{id}/toggle-legacy-mod-requirements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Toggle legacy mod requirements for a mod
+         * @description Sets whether the given mod should use the legacy mod-level requirements.
+         *     When `enabled` is `true`, the mod uses legacy mod-level requirements; when
+         *     `false`, it uses file-to-file requirements.
+         */
+        put: operations["toggleLegacyModRequirements"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mod-files/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get mod file
+         * @description Retrieve a single mod file by its identifier.
+         */
+        get: operations["getModFile"];
+        /**
+         * Update a mod file
+         * @description Updates the name of an existing mod file by its ID.
+         */
+        put: operations["updateModFile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mod-file-versions/{id}/dependencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get mod file version dependencies
+         * @description Retrieve the **raw** dependencies for a given mod file version with both the
+         *     version-range dependencies and the DLC dependencies, returned exactly as
+         *     authored and stored.
+         *
+         *     The version ranges here are **not** resolved into the concrete candidate
+         *     mod file versions that currently satisfy them. To get resolved candidates
+         *     grouped by mod file, use the materialized endpoint.
+         */
+        get: operations["getModFileVersionDependencies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mod-file-versions/{id}/dependencies/ranges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get mod file version dependency ranges
+         * @description Retrieve dependency ranges for a given mod file version. Each dependency definition
+         *     contains a set of version ranges within mod files that satisfy the dependency.
+         */
+        get: operations["getModFileVersionDependencyRanges"];
+        /**
+         * Update mod file version dependency ranges
+         * @description Replace all dependency range definitions for a given mod file version. Each
+         *     dependency definition contains an array of version ranges. Ranges
+         *     within the same definition represent alternatives (OR). Separate
+         *     definitions are independent requirements (AND).
+         *
+         *     A range is defined by a min_version_id (required) and an optional
+         *     max_version_id. Both must refer to versions within the same mod file.
+         *     When max_version_id is null the range is open-ended (no upper bound).
+         */
+        put: operations["setModFileVersionDependencyRanges"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mod-file-versions/{id}/dependencies/dlc": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get mod file version DLC dependencies
+         * @description Retrieve the DLC dependencies for a given mod file version.
+         */
+        get: operations["getModFileVersionDlcDependencies"];
+        /**
+         * Update mod file version DLC dependencies
+         * @description Replace all DLC dependency definitions for a given mod file version. Each
+         *     definition contains an array of DLC ids. DLCs within the same definition
+         *     represent alternatives (OR). Separate definitions are independent
+         *     requirements (AND).
+         *
+         *     Each DLC id must reference a DLC available for the mod file version's game,
+         *     as listed by the game DLCs endpoint. Sending an empty array of definitions
+         *     removes all DLC dependencies from the version.
+         */
+        put: operations["setModFileVersionDependencyDlc"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mod-file-versions/{id}/dependencies/ranges/materialized": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get a mod file versions materialized version-range dependencies
+         * @description Retrieve materialized dependencies for a given mod file version. Resolves the
+         *     stored dependency ranges into concrete candidate versions grouped by mod file.
+         */
+        get: operations["getModFileVersionDependencyRangesMaterialized"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mod-file-versions/dependencies/materialized/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Batch get mod file version materialized dependency candidates
+         * @deprecated
+         * @description Resolves the materialized dependency candidates for a set of source mod file versions —
+         *     the versions a client could install or recommend to satisfy each source version's
+         *     dependencies.
+         *
+         *     Each row is one candidate version for one source version's dependency definition. Rows
+         *     sharing a `definition_id` are OR-alternatives (any one satisfies that dependency); rows
+         *     sharing a `mod_file_id` are versions of the same mod file (update group/chain). Only
+         *     candidates on published, non-moderated mods are included.
+         *
+         *     Results are paged with a stable order, so the full candidate set can be fetched across
+         *     pages. Source version ids with no resolvable candidates contribute no rows.
+         *
+         *     `meta.total_count` is only meaningful on a non-empty page; a page past the end returns no
+         *     candidates and `total_count` 0.
+         */
+        post: operations["getModFileVersionDependencyCandidatesBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mod-file-versions/dependencies/ranges/materialized/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Batch get mod file version materialized dependency candidates
+         * @description Resolves the materialized dependency candidates for a set of source mod file versions —
+         *     the versions a client could install or recommend to satisfy each source version's
+         *     dependencies.
+         *
+         *     Each row is one candidate version for one source version's dependency definition. Rows
+         *     sharing a `definition_id` are OR-alternatives (any one satisfies that dependency); rows
+         *     sharing a `mod_file_id` are versions of the same mod file (update group/chain). Only
+         *     candidates on published, non-moderated mods are included.
+         *
+         *     Results are paged with a stable order, so the full candidate set can be fetched across
+         *     pages. Source version ids with no resolvable candidates contribute no rows.
+         *
+         *     `meta.total_count` is only meaningful on a non-empty page; a page past the end returns no
+         *     candidates and `total_count` 0.
+         */
+        post: operations["getModFileVersionDependencyRangesMaterializedBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mod-file-versions/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Batch get mod file version details
+         * @description Resolves a set of mod file versions to their mod file (update group/chain) along with the
+         *     identifying details — name, version, and position within the chain.
+         *
+         *     Only versions on visible mods are returned (non-moderated mods, excluding not-published,
+         *     publish-with-game and wastebinned), matching the dependency candidates endpoint. Unknown
+         *     version ids and versions on non-visible mods contribute no rows.
+         */
+        post: operations["getModFileVersionsBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mods/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Batch get mod display details
+         * @description Resolves a set of composite mod unique ids to their mod-level display details — name,
+         *     summary, status, thumbnail and adult flag. The ids are the same id space as the `mod_id`
+         *     returned by the dependency candidates and mod file version batch endpoints.
+         *
+         *     Unknown ids contribute no rows. Mods that exist but are moderated / hidden / removed are
+         *     returned with their `status`, so a now-unavailable mod can be told apart from one that
+         *     never existed. Result order is not guaranteed.
+         */
+        post: operations["getModsBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mod-files/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get mod file versions
+         * @description Retrieve all versions for a given mod file.
+         */
+        get: operations["getModFileVersions"];
+        put?: never;
+        /**
+         * Create a new mod file version
+         * @description Creates a new version of an existing mod file. The upload specified in the request becomes
+         *     the most recent entry in the update chain.
+         */
+        post: operations["createModFileVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mod-file-versions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get mod file version
+         * @description Retrieve a single mod file version by its identifier.
+         */
+        get: operations["getModFileVersion"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mod-file-versions/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move multiple mod file versions
+         * @description Moves one or more mod file versions to a new position relative to
+         *     another version, which may be in a different mod file.
+         *
+         *     Versions are inserted in the order given by `version_ids`.
+         *     `version_ids` is expected to be ordered from earliest to latest version.
+         *
+         *     **Example:** Given a mod file with versions `[v1.0.0, v1.1.0, v2.0.0]`
+         *     (earliest to latest), moving `[v1.0.1, v1.0.2]` with `relative_placement: "after"`
+         *     targeting `v1.0.0` produces `[v1.0.0, v1.0.1, v1.0.2, v1.1.0, v2.0.0]`.
+         */
+        post: operations["moveModFileVersions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mod-file-versions/move-to-new-mod-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Move multiple mod file versions into a new mod file
+         * @description Moves one or more mod file versions into a new mod file with the specified name.
+         *
+         *     Versions are inserted in the order given by `version_ids`.
+         *     `version_ids` is expected to be ordered from earliest to latest version.
+         */
+        post: operations["moveModFileVersionsToNewModFile"];
         delete?: never;
         options?: never;
         head?: never;
@@ -133,8 +588,8 @@ export interface paths {
          *     ### Next steps
          *     Multipart upload uses the [Amazon S3 multipart upload specification](https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html).
          *
-         *     * Call `PUT` with your file data to each `parts_presigned_url`.
-         *        * Each part must be `parts_size` bytes, apart from the final part which may be smaller.
+         *     * Call `PUT` with your file data to each `part_presigned_urls`.
+         *        * Each part must be `part_size_bytes` bytes, apart from the final part which may be smaller.
          *        * Retrieve the `ETag` response header value from each part upload.
          *     * Once all parts are uploaded, call `POST` to the `complete presigned_url` with [XML post data](#multipart-resources) describing
          *       the `ETag` for each part.
@@ -192,6 +647,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/collections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a collection
+         * @description Creates a collection and claims an upload using the upload_id from a finalised [upload session](#tag/uploads/operation/createUpload).
+         */
+        post: operations["createCollection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/collections/{id}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create a collection revision
+         * @description Creates a collection revision and claims an upload using the upload_id from a finalised [upload session](#tag/uploads/operation/createUpload).
+         */
+        post: operations["createCollectionRevision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/mod-files": {
         parameters: {
             query?: never;
@@ -225,7 +720,14 @@ export interface paths {
         put?: never;
         /**
          * Create a new update group version (updates a mod file)
+         * @deprecated
          * @description Creates a new version of an update group (tied to a mod file), the upload specified in the request becomes the most recent entry in the update chain.
+         *
+         *     **Deprecated** since 2026-06-11. Use "Create a new mod file version"
+         *     (`POST /mod-files/{id}/versions`, operationId `createModFileVersion`) instead.
+         *
+         *     This endpoint is stable, so it remains available for a minimum 90-day deprecation
+         *     period from the deprecation date: it will be removed on or after 2026-09-09.
          */
         post: operations["createUpdateGroupVersion"];
         delete?: never;
@@ -238,24 +740,6 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        BadRequest: {
-            /** @description Error message */
-            error: string;
-            /** @description List of validation errors */
-            details: string[];
-        };
-        UnprocessableEntity: {
-            /** @description Error message */
-            error: string;
-        };
-        NotFound: {
-            /** @description Error message */
-            error: string;
-        };
-        Forbidden: {
-            /** @description Error message */
-            error: string;
-        };
         /** @description An RFC 9457 Problem Details object. */
         ProblemDetails: {
             /**
@@ -271,12 +755,89 @@ export interface components {
              */
             status: number;
             /** @description A human-readable explanation specific to this occurrence of the problem. */
-            detail?: string;
+            detail: string;
             /**
              * Format: uri
              * @description A URI reference that identifies the specific occurrence of the problem.
              */
-            instance?: string;
+            instance: string;
+        };
+        /** @description RFC 9457 Problem Details extended with validation errors. */
+        ValidationProblem: components["schemas"]["ProblemDetails"] & {
+            /** @description List of validation errors. */
+            errors: components["schemas"]["ValidationProblemItem"][];
+        };
+        /** @description A single validation error with a JSON pointer to the problematic field. */
+        ValidationProblemItem: {
+            /** @description Human-readable description of the validation error. */
+            detail: string;
+            /**
+             * @description A JSON Pointer (RFC 6901) to the field that caused the error.
+             * @example /collection_data/collection_manifest/mods/0/source/mod_id
+             */
+            pointer: string;
+        };
+        /** @description Pagination metadata for paginated responses. */
+        PaginationMeta: {
+            /**
+             * @description Current page number (1-indexed).
+             * @example 1
+             */
+            page: number;
+            /**
+             * @description Number of items per page.
+             * @example 20
+             */
+            page_size: number;
+            /**
+             * @description Total number of items matching the query across all pages.
+             * @example 4123
+             */
+            total_count: number;
+        };
+        EditCollectionRequest: {
+            /** @description Name of the collection. */
+            name?: string;
+            /** @description Collection summary. */
+            summary?: string;
+            /** @description Description of the collection. */
+            description?: string;
+            /** @description ID of the parent category. */
+            category_id?: number | null;
+        };
+        TrendingModsResponse: {
+            mods: components["schemas"]["TrendingMod"][];
+        };
+        /** @description A trending mod entry in the public marketing feed. */
+        TrendingMod: {
+            /** @description The mod name. */
+            name: string;
+            /** @description The display name of the user who uploaded the mod. */
+            author?: string | null;
+            /** @description Short summary shown on the mod listing. */
+            summary?: string | null;
+            /** @description URL of the mod's main image. */
+            picture_url?: string | null;
+            /** @description Canonical URL of the mod page on nexusmods.com. */
+            mod_page_url: string;
+        };
+        GameDlcsResponse: {
+            dlcs: components["schemas"]["Dlc"][];
+        };
+        /** @description A DLC available for a game. */
+        Dlc: {
+            /**
+             * @description The DLC identifier, scoped to the game.
+             * @example 1
+             */
+            id: string;
+            /**
+             * @description The DLC display name.
+             * @example Dragonborn
+             */
+            name: string;
+            /** @description Thumbnail image URL. */
+            thumbnail_url: string;
         };
         GetModDetails: components["schemas"]["Mod"];
         Mod: {
@@ -289,58 +850,364 @@ export interface components {
             /** @description Mod name (only shown if mod is available). */
             name?: string | null;
         };
-        GetModFileDetails: components["schemas"]["ModFile"];
+        /** @description A mod file - the persistent, updatable file on a mod page. Its versions are mod file versions. */
         ModFile: {
-            /**
-             * Format: uuid
-             * @description The unique identifier for the mod file.
-             */
-            id: string;
-            /** @description The game-scoped identifier for the mod file. */
-            game_scoped_id: string;
-            /** @description Mod file name. */
-            name: string;
-            file_category: components["schemas"]["NewModFileCategory"];
-        };
-        ModFileUpdateGroup: {
-            /** @description The unique identifier for the file update group. */
-            id: string;
-            /** @description The name of the file update group. */
-            name: string;
-        };
-        FileUpdateGroupVersion: {
-            /**
-             * Format: decimal
-             * @description Position within the file update group.
-             */
-            position: string;
-            /** @description File update group ID. */
-            group_id: string;
-        };
-        ModFilesWithDependencyCountsResponse: {
-            files: components["schemas"]["ModFileWithDependencyCount"][];
-        };
-        /** @description A mod file enriched with a dependency count. */
-        ModFileWithDependencyCount: components["schemas"]["MinimalModFile"] & {
-            /** @description The number of dependencies for this file. */
-            dependencies_count: number;
-        };
-        /** @description A minimal representation of a mod file. */
-        MinimalModFile: {
             /** @description The unique identifier for the mod file. */
-            id: string;
-            /** @description The game-scoped identifier for the mod file. */
-            game_scoped_id: string;
+            readonly id: string;
             /** @description The name of the mod file. */
             name: string;
-            /** @description The version of the mod file. */
+        };
+        /** @description A mod file enriched with aggregate stats across its versions. */
+        ModFileWithAggregates: components["schemas"]["ModFile"] & {
+            /** @description True if the mod file has at least one version with an active category (main, update, optional, or miscellaneous). */
+            is_active: boolean;
+            /**
+             * Format: date-time
+             * @description The most recent file upload date across all versions. Null if the mod file has no versions.
+             */
+            last_file_uploaded_at: string | null;
+            /** @description The total number of versions in the mod file. */
+            versions_count: number;
+            /** @description The number of archived versions in the mod file. */
+            archived_count: number;
+            /** @description The number of removed versions in the mod file. */
+            removed_count: number;
+        };
+        /** @description A mod file with its associated mod. */
+        ModFileWithMod: components["schemas"]["ModFile"] & {
+            mod: components["schemas"]["MinimalMod"];
+        };
+        /** @description A single version of a mod file, merging the physical file and its position within the mod file. */
+        ModFileVersion: {
+            /** @description The unique identifier for the mod file version. */
+            id: string;
+            file: components["schemas"]["ModFile"];
+            /**
+             * Format: decimal
+             * @description Position within the mod file.
+             */
+            position: string;
+            /** @description The game-scoped identifier for the mod file version. */
+            game_scoped_id: string;
+            /** @description The name of the mod file version. */
+            name: string;
+            /** @description The version string of the mod file version. */
             version: string;
             category: components["schemas"]["ModFileCategory"];
+            /**
+             * Format: date-time
+             * @description The date and time the version was uploaded.
+             */
+            uploaded_at: string;
+            /** @description Whether this version is the primary file for the mod. The primary file represents the default download file for a mod page. There can be at most one primary file per mod. Defaults to false if omitted. */
+            is_primary?: boolean;
+        };
+        ModFilesResponse: {
+            mod_files: components["schemas"]["ModFileWithAggregates"][];
+        };
+        ModFileVersionsResponse: {
+            versions: components["schemas"]["ModFileVersion"][];
         };
         /** @enum {string} */
-        ModFileCategory: "main" | "update" | "optional" | "old_version" | "miscellaneous" | "removed" | "archived";
-        ModFileUpdateGroupsResponse: {
-            groups: components["schemas"]["ModFileUpdateGroup"][];
+        ModFileCategory: "main" | "update" | "optional" | "old_version" | "miscellaneous" | "removed" | "archived" | "unknown";
+        /** @description A minimal representation of a mod. */
+        MinimalMod: {
+            /** @description The unique identifier for the mod. */
+            id: string;
+            /** @description The game-scoped identifier for the mod. */
+            game_scoped_id: string;
+            /** @description The name of the mod. */
+            name: string;
+            game: components["schemas"]["MinimalGame"];
+            /** @description The URL of the mod's thumbnail image. */
+            thumbnail_url?: string | null;
+            status?: components["schemas"]["ModStatus"];
+            /** @description Whether the mod is marked as adult content. */
+            adult_content?: boolean | null;
+        };
+        /**
+         * @description The effective visibility status of a mod.
+         * @enum {string}
+         */
+        ModStatus: "published" | "not_published" | "hidden" | "under_moderation" | "removed" | "removed_by_staff";
+        /** @description A minimal representation of a game. */
+        MinimalGame: {
+            /** @description The unique identifier for the game. */
+            id: string;
+            /** @description The name of the game. */
+            name: string;
+            /**
+             * @description The URL-friendly slug for the game.
+             * @example skyrimspecialedition
+             */
+            domain_name: string;
+        };
+        ToggleLegacyModRequirementsRequest: {
+            /** @description Whether legacy mod-level requirements should be used for this mod. */
+            enabled: boolean;
+        };
+        UpdateModFileRequest: {
+            /** @description The name of the mod file. */
+            name: string;
+        };
+        AddModChangelogEntriesRequest: {
+            /** @description The version string these entries apply to. */
+            version: string;
+            /** @description The changelog text to add for this version. */
+            changelog: string;
+        };
+        AddModChangelogEntriesSuccess: {
+            /** @description The version string these entries apply to. */
+            version: string;
+            /** @description The changelog text that was added for this version. */
+            changelog: string;
+        };
+        MoveModFileVersionsRequest: {
+            /**
+             * @description The unique identifiers for the mod file versions to move.
+             *     Versions are inserted in this order, and `version_ids` is expected to be ordered from earliest to latest version.
+             */
+            version_ids: string[];
+            target: components["schemas"]["MoveToPosition"];
+        };
+        /** @description The result of a bulk move operation. */
+        MoveModFileVersionsResponse: {
+            /** @description The updated versions reflecting their new mod file and order. */
+            versions: components["schemas"]["ModFileVersion"][];
+            /** @description A list of source mod files that had versions removed but still contain other versions. */
+            modified_source_mod_files?: components["schemas"]["ModFileWithAggregates"][];
+            /**
+             * @description A list of IDs for any source mod files that were automatically deleted because they became
+             *     empty as a result of this move.
+             */
+            deleted_source_mod_file_ids?: string[];
+            target_mod_file: components["schemas"]["ModFileWithAggregates"];
+        };
+        MoveModFileVersionsToNewModFileRequest: {
+            /**
+             * @description The unique identifiers for the mod file versions to move.
+             *     Versions are inserted in this order, and `version_ids` is expected to be ordered from earliest to latest version.
+             */
+            version_ids: string[];
+            /** @description The name of the new mod file. */
+            mod_file_name: string;
+        };
+        /** @description The result of a bulk move operation. */
+        MoveModFileVersionsToNewModFileResponse: {
+            /** @description The updated versions reflecting their new mod file and order. */
+            versions: components["schemas"]["ModFileVersion"][];
+            /** @description A list of source mod files that had versions removed but still contain other versions. */
+            modified_source_mod_files?: components["schemas"]["ModFileWithAggregates"][];
+            /**
+             * @description A list of IDs for any source mod files that were automatically deleted because they became
+             *     empty as a result of this move.
+             */
+            deleted_source_mod_file_ids?: string[];
+            new_mod_file: components["schemas"]["ModFileWithAggregates"];
+        };
+        /** @description Place the moved versions earlier (`before`) or later (`after`) with respect to the target version. */
+        MoveToPosition: {
+            /** @description The unique identifier of the version to position relative to. */
+            target_version_id: string;
+            relative_placement: components["schemas"]["RelativePlacement"];
+        };
+        /**
+         * @description `before`: earlier than the target. `after`: later than the target.
+         * @enum {string}
+         */
+        RelativePlacement: "before" | "after";
+        UpdateModFileVersionDependencyRangesRequest: {
+            dependency_definitions: components["schemas"]["ModFileVersionDependencyRangeDefinitionInput"][];
+        };
+        ModFileVersionDependencyRangeDefinitionInput: {
+            ranges: components["schemas"]["ModFileVersionDependencyRangeInput"][];
+        };
+        UpdateModFileVersionDlcDependenciesRequest: {
+            /**
+             * @description The full set of DLC dependency definitions for the version. Replaces any
+             *     existing definitions. An empty array clears all DLC dependencies.
+             */
+            dlc_dependency_definitions: components["schemas"]["ModFileVersionDlcDependencyDefinitionInput"][];
+        };
+        ModFileVersionDlcDependencyDefinitionInput: {
+            /**
+             * @description The DLC ids that satisfy this definition (OR-alternatives). Must be non-empty
+             *     and contain no duplicates. Each id must reference a DLC available for the
+             *     version's game.
+             */
+            dlc_ids: string[];
+        };
+        ModFileVersionDependencyRangeInput: {
+            /** @description The ID of the mod file version representing the lower bound of the range. */
+            min_version_id: string;
+            /** @description The ID of the mod file version representing the upper bound of the range. Null means open-ended (no upper bound). */
+            max_version_id?: string | null;
+        };
+        ModFileVersionDependencyRangesResponse: {
+            dependency_definitions: components["schemas"]["ModFileVersionDependencyDefinitionWithRanges"][];
+        };
+        ModFileVersionDependencyDefinitionWithRanges: {
+            /** @description The unique identifier for the dependency definition. */
+            id: string;
+            ranges: components["schemas"]["ModFileVersionDependencyRange"][];
+        };
+        ModFileVersionDependencyRange: {
+            /** @description The unique identifier for the dependency range. */
+            id: string;
+            target_mod_file: components["schemas"]["ModFileWithMod"];
+            min_version: components["schemas"]["ModFileVersion"];
+            max_version: components["schemas"]["ModFileVersion"] | null;
+        };
+        ModFileVersionDependenciesResponse: {
+            /** @description Raw (non-materialized) mod-file version-range dependency definitions, as authored. These are the stored min/max version bounds, not the resolved candidate versions. Use the materialized endpoint to resolve them. */
+            dependency_definitions: components["schemas"]["ModFileVersionDependencyDefinitionWithRanges"][];
+            /** @description DLC dependency definitions. */
+            dlc_dependency_definitions: components["schemas"]["ModFileVersionDlcDependencyDefinition"][];
+        };
+        ModFileVersionDlcDependenciesResponse: {
+            /** @description DLC dependency definitions. */
+            dlc_dependency_definitions: components["schemas"]["ModFileVersionDlcDependencyDefinition"][];
+        };
+        ModFileVersionDlcDependencyDefinition: {
+            /** @description The unique identifier for the DLC dependency definition. */
+            id: string;
+            /** @description The DLCs that satisfy this definition (OR-alternatives). */
+            dlc_targets: components["schemas"]["ModFileVersionDlcTarget"][];
+        };
+        ModFileVersionDlcTarget: {
+            /** @description The unique identifier for the DLC dependency target. */
+            id: string;
+            /** @description The DLC identifier. */
+            dlc_id: string;
+            /** @description The DLC name. */
+            name: string;
+        };
+        ModFileVersionDependencyRangesMaterializedResponse: {
+            /** @description Materialized version-range dependencies (each stored range resolved to its candidate versions). */
+            dependencies: components["schemas"]["MaterializedModFileVersionDependency"][];
+        };
+        /** @description A materialized dependency definition with its resolved candidate mod files and versions. */
+        MaterializedModFileVersionDependency: {
+            /** @description The unique identifier for the dependency definition. */
+            id: string;
+            candidate_mod_files: components["schemas"]["DependencyCandidateModFile"][];
+        };
+        /** @description A mod file with its associated mod and candidate versions. */
+        DependencyCandidateModFile: {
+            /** @description The unique identifier for the mod file. */
+            id: string;
+            /** @description The name of the mod file. */
+            name: string;
+            mod: components["schemas"]["MinimalMod"];
+            candidate_versions: components["schemas"]["ModFileVersion"][];
+        };
+        ModFileVersionDependencyCandidatesBatchRequest: {
+            /**
+             * @description The source mod file version ids to resolve dependency candidates for. These are the
+             *     installed/enabled versions whose dependencies are being matched.
+             */
+            version_ids: string[];
+            /**
+             * @description Page number (1-indexed).
+             * @default 1
+             */
+            page: number;
+            /**
+             * @description Number of candidate rows per page.
+             * @default 1000
+             */
+            page_size: number;
+        };
+        ModFileVersionDependencyCandidatesBatchResponse: {
+            candidates: components["schemas"]["ModFileVersionDependencyCandidate"][];
+        };
+        /**
+         * @description A single materialized dependency candidate row. Rows sharing the same
+         *     (`source_version_id`, `definition_id`) are OR-alternatives for one dependency of the
+         *     source version. Rows sharing the same `mod_file_id` belong to the same update group/chain.
+         */
+        ModFileVersionDependencyCandidate: {
+            /** @description The requesting (installed/enabled) mod file version id. */
+            source_version_id: string;
+            /** @description The dependency definition id. Rows sharing this id are OR-alternatives. */
+            definition_id: string;
+            /** @description The mod file (update group/chain) the candidate belongs to. */
+            mod_file_id: string;
+            /** @description The candidate mod file version id. */
+            version_id: string;
+            /**
+             * Format: decimal
+             * @description Position within the mod file. Higher = newer within the chain.
+             */
+            position: string;
+            category: components["schemas"]["ModFileCategory"];
+            mod_status: components["schemas"]["ModStatus"];
+            /** @description The id of the mod the candidate belongs to. */
+            mod_id: string;
+        };
+        ModFileVersionsBatchRequest: {
+            /** @description The mod file version ids to resolve details for. */
+            version_ids: string[];
+        };
+        ModFileVersionsBatchResponse: {
+            versions: components["schemas"]["ModFileVersionDetail"][];
+        };
+        /**
+         * @description Lightweight mod file version detail used to resolve an installed file's mod file
+         *     (update group) and to hydrate recommended candidates.
+         */
+        ModFileVersionDetail: {
+            /** @description The mod file version id. */
+            id: string;
+            /** @description The id of the mod this version belongs to. */
+            mod_id: string;
+            /** @description The id of the mod file (update group/chain) this version belongs to. */
+            mod_file_id: string;
+            /** @description The name of the mod file version. */
+            name: string;
+            /** @description The version string of the mod file version. */
+            version: string;
+            /**
+             * Format: decimal
+             * @description Position within the mod file. Higher = newer within the chain.
+             */
+            position: string;
+        };
+        ModsBatchRequest: {
+            /**
+             * @description Composite mod UIDs (gameId << 32 | modId) to resolve. Same id space as the `mod_id`
+             *     returned by the dependency candidates and mod file version batch endpoints.
+             */
+            mod_ids: string[];
+        };
+        ModsBatchResponse: {
+            mods: components["schemas"]["ModDetail"][];
+        };
+        /**
+         * @description Mod-level display details. The game-scoped mod id and game id can be derived from `id` by
+         *     bit-decomposition (modId = id & 0xFFFFFFFF, gameId = id >> 32); `game_id` is also returned
+         *     directly for convenience.
+         */
+        ModDetail: {
+            /** @description Composite mod UID. Echoes the request value so the caller can key results back. */
+            id: string;
+            /** @description The id of the game this mod belongs to. */
+            game_id: string;
+            /** @description Mod display name. */
+            name: string;
+            /**
+             * @description Sanitised short summary (plain text, as shown on mod cards). Empty string when the mod
+             *     has none.
+             */
+            summary: string;
+            status: components["schemas"]["ModStatus"];
+            /**
+             * @description Mod thumbnail image URL. Null when the mod has no image, or when suppressed because the
+             *     mod is under moderation or removed by staff.
+             */
+            thumbnail_url?: string | null;
+            /** @description Whether the mod is flagged as adult content. */
+            adult_content: boolean;
         };
         CreateModFileRequest: {
             /**
@@ -362,6 +1229,26 @@ export interface components {
             /** @description Description of the mod file. */
             description?: string | null;
             file_category: components["schemas"]["NewModFileCategory"];
+            /**
+             * @description Whether this file is the default download for mod managers.
+             * @default false
+             */
+            primary_mod_manager_download: boolean;
+            /**
+             * @description Whether mod manager downloads are enabled for this file.
+             * @default true
+             */
+            allow_mod_manager_download: boolean;
+            /**
+             * @description Whether to show a requirements popup when downloading this file.
+             * @default false
+             */
+            show_requirements_pop_up: boolean;
+            /**
+             * @description Whether to update the mod's version to match this file's version.
+             * @default false
+             */
+            update_mod_version: boolean;
         };
         CreateUploadRequest: {
             /**
@@ -381,24 +1268,36 @@ export interface components {
              * Format: int64
              * @description Size of each part in bytes.
              */
-            parts_size: number;
+            part_size_bytes: number;
             /** @description Presigned URLs for each upload part. */
-            parts_presigned_url: string[];
+            part_presigned_urls: string[];
             /** @description Presigned URL to complete upload. */
             complete_presigned_url: string;
         } & components["schemas"]["Upload"];
         FinaliseUploadSuccess: components["schemas"]["Upload"];
         GetUploadSuccess: components["schemas"]["Upload"];
-        CreateModFileSuccess: components["schemas"]["ModFile"];
+        CreateModFileSuccess: components["schemas"]["UploadModFile"];
         Upload: {
             /**
              * Format: uuid
              * @description The unique identifier for the upload.
              */
             id: string;
-            /** @description The unique identifier for the user who belongs to this upload. */
-            user_id: string;
+            user: components["schemas"]["UploadUser"];
             state: components["schemas"]["UploadState"];
+        };
+        UploadUser: {
+            /** @description The unique identifier for the user who owns this upload. */
+            id: string;
+        };
+        UploadModFile: {
+            /** @description The unique identifier for the mod file. */
+            id: string;
+            /** @description The game-scoped identifier for the mod file. */
+            game_scoped_id: string;
+            /** @description Mod file name. */
+            name: string;
+            file_category: components["schemas"]["NewModFileCategory"];
         };
         /** @enum {string} */
         UploadState: "created" | "available";
@@ -417,8 +1316,183 @@ export interface components {
             /** @description Mod file version */
             version: string;
             file_category: components["schemas"]["NewModFileCategory"];
+            /** @description Whether this file is the default download for mod managers. */
+            primary_mod_manager_download?: boolean;
+            /** @description Whether mod manager downloads are enabled for this file. */
+            allow_mod_manager_download?: boolean;
+            /** @description Whether to show a requirements popup when downloading this file. */
+            show_requirements_pop_up?: boolean;
+            /**
+             * @description Whether to archive the existing file when uploading a new version.
+             * @default false
+             */
+            archive_existing_file: boolean;
+            /** @description The unique identifier for the mod file version this version is replacing. */
+            previous_version_id?: string | null;
         };
-        CreateUpdateGroupVersionSuccess: components["schemas"]["ModFile"];
+        CreateUpdateGroupVersionSuccess: components["schemas"]["UploadModFile"];
+        CreateModFileVersionRequest: {
+            /**
+             * Format: uuid
+             * @description The unique identifier for the upload.
+             */
+            upload_id: string;
+            /** @description Mod file name */
+            name: string;
+            /** @description Description of the mod file */
+            description?: string | null;
+            /** @description Mod file version */
+            version: string;
+            file_category: components["schemas"]["NewModFileCategory"];
+            /** @description Whether this file is the default download for mod managers. */
+            primary_mod_manager_download?: boolean;
+            /** @description Whether mod manager downloads are enabled for this file. */
+            allow_mod_manager_download?: boolean;
+            /** @description Whether to show a requirements popup when downloading this file. */
+            show_requirements_pop_up?: boolean;
+            /**
+             * @description Whether to update the mod's version to match this file's version.
+             * @default false
+             */
+            update_mod_version: boolean;
+            /**
+             * @description Whether to archive the existing file when uploading a new version.
+             * @default false
+             */
+            archive_existing_file: boolean;
+            /** @description The unique identifier for the mod file version this version is replacing. */
+            previous_version_id?: string | null;
+        };
+        CreateModFileVersionSuccess: {
+            file: components["schemas"]["UploadModFile"];
+            version: components["schemas"]["CreatedModFileVersion"];
+        };
+        CreatedModFileVersion: {
+            /** @description The unique identifier for the created mod file version. */
+            id: string;
+            /**
+             * Format: decimal
+             * @description Position within the mod file.
+             */
+            position: string;
+        };
+        CreateCollectionRequest: {
+            /**
+             * Format: uuid
+             * @description The unique identifier for the upload to claim against this new collection.
+             */
+            upload_id: string;
+            collection_data: components["schemas"]["CollectionPayload"];
+        };
+        CreateCollectionSuccess: {
+            /** @description The unique identifier for the collection. */
+            id: string;
+            /** @description The slug for the collection. */
+            slug: string;
+            /** @description The unique identifier for the initial collection revision. */
+            revision_id: string;
+            /** @description The revision number. */
+            revision_number: number;
+            revision_status: components["schemas"]["RevisionStatus"];
+        };
+        CreateCollectionRevisionRequest: {
+            /**
+             * Format: uuid
+             * @description The unique identifier for the upload to claim against this new collection.
+             */
+            upload_id: string;
+            collection_data: components["schemas"]["CollectionPayload"];
+        };
+        CreateCollectionRevisionSuccess: {
+            /** @description The unique identifier for the revision. */
+            id: string;
+            /** @description The unique identifier for the collection this revision belongs to. */
+            collection_id: string;
+            /** @description The revision number. */
+            revision_number: number;
+            revision_status: components["schemas"]["RevisionStatus"];
+        };
+        /** @description The data payload used to create a collection revision. */
+        CollectionPayload: {
+            /** @description Whether the collection includes adult content. */
+            adult_content: boolean;
+            collection_manifest: components["schemas"]["CollectionManifest"];
+            /** @description Collection schema id. */
+            collection_schema_id: number;
+        };
+        /** @description The JSON manifest that defines a collection. */
+        CollectionManifest: {
+            info: components["schemas"]["CollectionManifestInfo"];
+            /** @description List of mod resources for the manifest. */
+            mods: components["schemas"]["CollectionManifestMod"][];
+        };
+        /** @description The info section of the JSON manifest. */
+        CollectionManifestInfo: {
+            /** @description The collection author's name. */
+            author: string;
+            /** @description The url of the author's profile. */
+            author_url?: string | null;
+            /** @description The name of the collection. */
+            name: string;
+            /** @description A description of the collection. */
+            description?: string | null;
+            /** @description A short summary of the collection. */
+            summary?: string | null;
+            /** @description The domain name of the game. */
+            domain_name: string;
+            /** @description A list of game versions that this revision has been tested with. */
+            game_versions?: string[] | null;
+        };
+        /** @description Defines a mod to be used in a collection as part of the manifest. */
+        CollectionManifestMod: {
+            /** @description The name of the mod. */
+            name: string;
+            /** @description The mod version. */
+            version: string;
+            /** @description Whether the mod is required for this collection. */
+            optional: boolean;
+            /** @description The domain name of the game for the mod. */
+            domain_name: string;
+            source: components["schemas"]["CollectionManifestModSource"];
+            /** @description The name of the mod author. */
+            author?: string | null;
+        };
+        /** @description Source information for a mod (nexus or other) as part of the manifest. */
+        CollectionManifestModSource: {
+            type: components["schemas"]["ModSource"];
+            /** @description The identifier of the mod source for this collection manifest. */
+            mod_id?: string;
+            /** @description The identifier of the mod file version associated with the mod in this collection manifest. */
+            file_id?: string;
+            /** @description An MD5 hash of the file for verification. */
+            md5?: string | null;
+            /** @description The file size in kb. */
+            file_size?: number | null;
+            update_policy?: components["schemas"]["UpdatePolicy"];
+            /** @description Logical file name of the mod resource. */
+            logical_filename?: string | null;
+            /** @description File expression of the mod resource. */
+            file_expression?: string | null;
+            /** @description The direct url of the file. */
+            url?: string | null;
+            /** @description Does the mod include adult content. */
+            adult_content?: boolean | null;
+        };
+        /**
+         * @description Used to define the source of a mod. Useful for informing Collections how to retrieve mods.
+         * @enum {string}
+         */
+        ModSource: "nexus" | "direct" | "browse" | "manual" | "bundle";
+        /**
+         * @description The status of a collection revision.
+         * @enum {string}
+         */
+        RevisionStatus: "draft" | "published" | "retracted";
+        /**
+         * @description Available update policies of a file resource
+         * @enum {string}
+         */
+        UpdatePolicy: "exact" | "latest" | "prefer";
     };
     responses: never;
     parameters: never;
@@ -428,6 +1502,135 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    editCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The unique identifier for the collection. */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EditCollectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successfully updated the collection. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The collection was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The request body failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getTrendingMods: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Game domain name (e.g. `skyrimspecialedition`). */
+                game_domain: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Top trending mods. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TrendingModsResponse"];
+                    };
+                };
+            };
+            /** @description Game not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getGameDlcs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Game domain name (e.g. `skyrimspecialedition`). */
+                game_domain: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description DLCs available for the game. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["GameDlcsResponse"];
+                    };
+                };
+            };
+            /** @description Game not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     getMod: {
         parameters: {
             query?: never;
@@ -456,7 +1659,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GetModDetails"];
+                    "application/json": {
+                        data: components["schemas"]["GetModDetails"];
+                    };
                 };
             };
             /** @description Bad Request */
@@ -465,7 +1670,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BadRequest"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Forbidden */
@@ -474,7 +1679,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Forbidden"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Not Found */
@@ -483,12 +1688,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NotFound"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
     };
-    getModFile: {
+    getModFileVersionByGameScopedId: {
         parameters: {
             query?: never;
             header?: never;
@@ -499,20 +1704,22 @@ export interface operations {
                  *     This is the human readable game name which appears in URLs on the site e.g. `skyrimspecialedition` and `fallout4`.
                  */
                 game_domain: string;
-                /** @description The game-scoped identifier for the mod file. */
+                /** @description The game-scoped identifier for the mod file version. */
                 game_scoped_id: string;
             };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            /** @description Mod file details */
+            /** @description The mod file version. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GetModFileDetails"];
+                    "application/json": {
+                        data: components["schemas"]["ModFileVersion"];
+                    };
                 };
             };
             /** @description Bad Request */
@@ -521,7 +1728,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BadRequest"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Forbidden */
@@ -530,7 +1737,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Forbidden"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Not Found */
@@ -539,12 +1746,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NotFound"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
     };
-    getModFileUpdateGroups: {
+    getModFiles: {
         parameters: {
             query?: never;
             header?: never;
@@ -556,13 +1763,33 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description The mod's file update groups. */
+            /** @description The mod's mod files. */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ModFileUpdateGroupsResponse"];
+                    "application/json": {
+                        data: components["schemas"]["ModFilesResponse"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Access to the mod is forbidden. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description The mod was not found. */
@@ -571,7 +1798,982 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    addModChangelogEntries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The unique identifier for the mod. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddModChangelogEntriesRequest"];
+            };
+        };
+        responses: {
+            /** @description The created changelog entries. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AddModChangelogEntriesSuccess"];
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The mod was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The request body failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    toggleLegacyModRequirements: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The unique identifier for the mod. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ToggleLegacyModRequirementsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successfully updated the mod's legacy mod requirements enabled state. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The mod was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The request body failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getModFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The unique identifier for the mod file. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The mod file. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ModFileWithAggregates"];
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The mod file was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    updateModFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The unique identifier of the mod file to update. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** @description The new data for the mod file. */
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateModFileRequest"];
+            };
+        };
+        responses: {
+            /** @description Successfully updated the mod file. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The mod file was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The request body failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getModFileVersionDependencies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The unique identifier for the mod file version. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The mod file version's dependencies. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModFileVersionDependenciesResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The mod file version was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getModFileVersionDependencyRanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The unique identifier for the mod file version. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The mod file version's dependency ranges. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModFileVersionDependencyRangesResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The mod file version was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    setModFileVersionDependencyRanges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The unique identifier for the mod file version (i.e. the version to create dependency ranges for). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateModFileVersionDependencyRangesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successfully updated the mod file version dependency ranges. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The mod file version was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The request body failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getModFileVersionDlcDependencies: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The unique identifier for the mod file version. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The mod file version's DLC dependencies. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModFileVersionDlcDependenciesResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The mod file version was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    setModFileVersionDependencyDlc: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The unique identifier for the mod file version (i.e. the version to set DLC dependencies for). */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateModFileVersionDlcDependenciesRequest"];
+            };
+        };
+        responses: {
+            /** @description Successfully updated the mod file version DLC dependencies. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The mod file version was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The request body failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getModFileVersionDependencyRangesMaterialized: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The unique identifier for the mod file version. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The mod file version's materialized version-range dependencies. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModFileVersionDependencyRangesMaterializedResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The mod file version was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getModFileVersionDependencyCandidatesBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModFileVersionDependencyCandidatesBatchRequest"];
+            };
+        };
+        responses: {
+            /** @description A page of materialized dependency candidate rows. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ModFileVersionDependencyCandidatesBatchResponse"];
+                        meta: components["schemas"]["PaginationMeta"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The request body failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getModFileVersionDependencyRangesMaterializedBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModFileVersionDependencyCandidatesBatchRequest"];
+            };
+        };
+        responses: {
+            /** @description A page of materialized dependency candidate rows. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ModFileVersionDependencyCandidatesBatchResponse"];
+                        meta: components["schemas"]["PaginationMeta"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The request body failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getModFileVersionsBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModFileVersionsBatchRequest"];
+            };
+        };
+        responses: {
+            /** @description The resolved mod file version detail rows. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ModFileVersionsBatchResponse"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The request body failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getModsBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModsBatchRequest"];
+            };
+        };
+        responses: {
+            /** @description The resolved mod detail rows. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ModsBatchResponse"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The request body failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getModFileVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The unique identifier for the mod file. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The mod file's versions. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ModFileVersionsResponse"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The mod file was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    createModFileVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The unique identifier for the mod file to add a version to. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateModFileVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description The created mod file version. */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CreateModFileVersionSuccess"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    getModFileVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The unique identifier for the mod file version. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The mod file version. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ModFileVersion"];
+                    };
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The mod file version was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    moveModFileVersions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveModFileVersionsRequest"];
+            };
+        };
+        responses: {
+            /** @description The versions were moved successfully. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoveModFileVersionsResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The mod file was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The request body failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    moveModFileVersionsToNewModFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveModFileVersionsToNewModFileRequest"];
+            };
+        };
+        responses: {
+            /** @description The new mod file was created, and the versions were moved successfully. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoveModFileVersionsToNewModFileResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The mod file was not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description The request body failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -594,7 +2796,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GetUploadSuccess"];
+                    "application/json": {
+                        data: components["schemas"]["GetUploadSuccess"];
+                    };
                 };
             };
             /** @description Bad Request */
@@ -603,7 +2807,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BadRequest"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Forbidden */
@@ -612,7 +2816,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Forbidden"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Not Found */
@@ -621,7 +2825,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NotFound"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -645,7 +2849,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CreateUploadSuccess"];
+                    "application/json": {
+                        data: components["schemas"]["CreateUploadSuccess"];
+                    };
                 };
             };
             /** @description Bad Request */
@@ -654,7 +2860,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BadRequest"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Forbidden */
@@ -663,7 +2869,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Forbidden"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Unprocessable Entity */
@@ -672,7 +2878,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UnprocessableEntity"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -696,7 +2902,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CreateMultipartUploadSuccess"];
+                    "application/json": {
+                        data: components["schemas"]["CreateMultipartUploadSuccess"];
+                    };
                 };
             };
             /** @description Bad Request */
@@ -705,7 +2913,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BadRequest"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Forbidden */
@@ -714,7 +2922,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Forbidden"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -737,7 +2954,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FinaliseUploadSuccess"];
+                    "application/json": {
+                        data: components["schemas"]["FinaliseUploadSuccess"];
+                    };
                 };
             };
             /** @description Bad Request */
@@ -746,7 +2965,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BadRequest"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Forbidden */
@@ -755,7 +2974,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Forbidden"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Not Found */
@@ -764,7 +2983,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NotFound"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Unprocessable Entity */
@@ -773,7 +2992,134 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UnprocessableEntity"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    createCollection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCollectionRequest"];
+            };
+        };
+        responses: {
+            /** @description Upload */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CreateCollectionSuccess"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"] | components["schemas"]["ValidationProblem"];
+                };
+            };
+        };
+    };
+    createCollectionRevision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The unique identifier for the collection this revision will belong to. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCollectionRevisionRequest"];
+            };
+        };
+        responses: {
+            /** @description Upload */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CreateCollectionRevisionSuccess"];
+                    };
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"] | components["schemas"]["ValidationProblem"];
                 };
             };
         };
@@ -797,7 +3143,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CreateModFileSuccess"];
+                    "application/json": {
+                        data: components["schemas"]["CreateModFileSuccess"];
+                    };
                 };
             };
             /** @description Bad Request */
@@ -806,7 +3154,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BadRequest"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Forbidden */
@@ -815,7 +3163,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Forbidden"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Not Found */
@@ -824,7 +3172,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NotFound"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Unprocessable Entity */
@@ -833,7 +3181,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UnprocessableEntity"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -860,7 +3208,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CreateUpdateGroupVersionSuccess"];
+                    "application/json": {
+                        data: components["schemas"]["CreateUpdateGroupVersionSuccess"];
+                    };
                 };
             };
             /** @description Bad Request */
@@ -869,7 +3219,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BadRequest"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Forbidden */
@@ -878,7 +3228,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Forbidden"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description Not Found */
@@ -887,7 +3237,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NotFound"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
